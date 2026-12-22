@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 
 # Create your views here.
-from .models import Course, Student, Payment, PaymentTrack
+from .models import Course, Student, SiwesStudent, Payment, PaymentTrack
 from datetime import datetime
 
 
@@ -48,11 +48,78 @@ def update_course(request, id):
         return render(request, "editcourse.html", context={"course": course})
 
 
+
+def siwes_student(request):
+
+    if request.method == "POST":
+        fname = request.POST['fname']
+        lname = request.POST['lname']
+        gender = request.POST['gender']
+        age = request.POST['age']
+        email = request.POST['email']
+        phone = request.POST['phone']
+        school = request.POST['school']
+        depart = request.POST['depart']
+        level = request.POST['level']
+        nokname = request.POST['nokname']
+        nokrelation = request.POST['nokrelation']
+        noknumber = request.POST['noknumber']
+        course = request.POST['course']
+        batch = request.POST['batch']
+        status = request.POST['status']
+
+
+        course = get_object_or_404(Course, name=course)
+        coursefee = course.price
+
+        student = SiwesStudent(firstName=fname, lastName=lname, age=age, email=email, gender=gender,
+                             phoneNumber=phone, school= school, department=depart, level=level, nextOfKinName=nokname, nextOfKinRelationship=nokrelation,
+                          nextOfKinNumber=noknumber, courseId=course, batch=batch, courseFee=coursefee,
+                          courseStatus=status)
+        student.save()
+
+
+
+        # subject = f'Welcome To SoftCodeMath Solutions & Academy {fname}'
+        # message = f'Your Student Id is Soft{datetime.year.now()}{student.id}'
+        # recipient_list = [email]  # Replace with recipient email(s)
+        #
+        # send_mail(
+        #     subject,
+        #     message,
+        #     'rilelaboye@gmail.com',  # From email (matches EMAIL_HOST_USER)
+        #     recipient_list,
+        #     fail_silently=False,  # Raise error if sending fails
+        # )
+
+
+        return redirect("siwesstudents")
+
+    else:
+        courses = Course.objects.all()
+
+        return render(request, 'siwesstudentreg.html', {"courses": courses})
+
+
+def all_siwes_students(request):
+
+    students = SiwesStudent.objects.all()
+
+    return render(request, 'siwesstudents.html', {"students": students})
+
+
+
 def students(request):
 
     students = Student.objects.all()
 
     return render(request, 'allstudents.html', {"students": students})
+
+
+def student_option(request):
+    return render(request, "studentoption.html")
+
+
 
 
 def student(request):
